@@ -2,8 +2,23 @@
 - name: Patch Debian Linux systems
   hosts: debian
   become: true
-  gather_facts: true
+  gather_facts: false
   serial: 1
+
+  pre_tasks:
+    - name: Check server availability
+      ansible.builtin.wait_for_connection:
+        timeout: 15
+      register: connection_check
+      ignore_errors: true
+      ignore_unreachable: true
+
+    - name: Skip unavailable server
+      ansible.builtin.meta: end_host
+      when: connection_check is failed or connection_check is unreachable
+
+    - name: Gather facts
+      ansible.builtin.setup:
 
   roles:
     - role: debian_upgrade
@@ -11,8 +26,23 @@
 - name: Patch CentOS Linux systems
   hosts: centos
   become: true
-  gather_facts: true
+  gather_facts: false
   serial: 1
+
+  pre_tasks:
+    - name: Check server availability
+      ansible.builtin.wait_for_connection:
+        timeout: 15
+      register: connection_check
+      ignore_errors: true
+      ignore_unreachable: true
+
+    - name: Skip unavailable server
+      ansible.builtin.meta: end_host
+      when: connection_check is failed or connection_check is unreachable
+
+    - name: Gather facts
+      ansible.builtin.setup:
 
   roles:
     - role: centos_upgrade
@@ -20,8 +50,23 @@
 - name: Patch RHEL Linux systems
   hosts: rhel
   become: true
-  gather_facts: true
+  gather_facts: false
   serial: 1
+
+  pre_tasks:
+    - name: Check server availability
+      ansible.builtin.wait_for_connection:
+        timeout: 15
+      register: connection_check
+      ignore_errors: true
+      ignore_unreachable: true
+
+    - name: Skip unavailable server
+      ansible.builtin.meta: end_host
+      when: connection_check is failed or connection_check is unreachable
+
+    - name: Gather facts
+      ansible.builtin.setup:
 
   roles:
     - role: rhel_upgrade
